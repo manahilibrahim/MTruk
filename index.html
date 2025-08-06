@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskHub - Micro-tasking Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #e2e8f0;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        header {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 1rem 0;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+            border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #38bdf8, #06b6d4, #0891b2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(56, 189, 248, 0.5);
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #38bdf8, #06b6d4);
+            color: white;
+            box-shadow: 0 4px 20px rgba(56, 189, 248, 0.4);
+            border: 2px solid transparent;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(56, 189, 248, 0.6);
+            background: linear-gradient(45deg, #0ea5e9, #0891b2);
+        }
+
+        .btn-secondary {
+            background: rgba(56, 189, 248, 0.1);
+            color: #38bdf8;
+            border: 2px solid #38bdf8;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(45deg, #38bdf8, #06b6d4);
+            color: white;
+            box-shadow: 0 4px 20px rgba(56, 189, 248, 0.3);
+        }
+
+        .main-content {
+            padding: 2rem 0;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero {
+            text-align: center;
+            padding: 4rem 0;
+            color: #f8fafc;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 40px rgba(56, 189, 248, 0.5);
+            background: linear-gradient(45deg, #f8fafc, #38bdf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .user-type-selection {
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            margin: 3rem 0;
+        }
+
+        .user-type-card {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(20px);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            color: #e2e8f0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            max-width: 300px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .user-type-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #38bdf8, #06b6d4, #0891b2);
+        }
+
+        .user-type-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 30px 60px rgba(56, 189, 248, 0.2);
+            border-color: rgba(56, 189, 248, 0.5);
+        }
+
+        .featured-tasks {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(20px);
+            margin: 3rem 0;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+        }
+
+        .featured-tasks h2 {
+            color: #38bdf8;
+            margin-bottom: 1.5rem;
+            font-size: 2rem;
+        }
+
+        .task-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .task-card {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(15px);
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-left: 4px solid #38bdf8;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .task-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.05), rgba(6, 182, 212, 0.05));
+            pointer-events: none;
+        }
+
+        .task-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(56, 189, 248, 0.2);
+            border-color: rgba(56, 189, 248, 0.5);
+        }
+
+        .task-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #f8fafc;
+            margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .task-payment {
+            color: #10b981;
+            font-weight: bold;
+            font-size: 1.1rem;
+            text-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+        }
+
+        .task-meta {
+            display: flex;
+            justify-content: space-between;
+            margin: 1rem 0;
+            font-size: 0.9rem;
+            color: #94a3b8;
+            position: relative;
+            z-index: 1;
+        }
+
+        .form-container {
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(20px);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            max-width: 600px;
+            margin: 2rem auto;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #e2e8f0;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid rgba(56, 189, 248, 0.3);
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: rgba(30, 41, 59, 0.5);
+            color: #e2e8f0;
+            backdrop-filter: blur(10px);
+        }
+
+        .form-group input::placeholder,
+        .form-group textarea::placeholder {
+            color: #94a3b8;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #38bdf8;
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.3);
+            background: rgba(30, 41, 59, 0.7);
+        }
+
+        .dashboard {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(20px);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            margin: 2rem 0;
+        }
+
+        .dashboard h2 {
+            color: #38bdf8;
+            margin-bottom: 1.5rem;
+            font-size: 2rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #1e293b, #334155);
+            color: #f8fafc;
+            padding: 1.5rem;
+            border-radius: 15px;
+            text-align: center;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #38bdf8, #06b6d4, #10b981);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            display: block;
+        }
+
+        .filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-select {
+            padding: 10px;
+            border: 2px solid rgba(56, 189, 248, 0.3);
+            border-radius: 10px;
+            background: rgba(30, 41, 59, 0.7);
+            color: #e2e8f0;
+            backdrop-filter: blur(10px);
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: #38bdf8;
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.3);
+        }
+
+        .task-status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .status-available {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .status-in-progress {
+            background: rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .status-completed {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .status-submitted {
+            background: rgba(59, 130, 246, 0.2);
+            color: #3b82f6;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+        }
+
+        .modal-content {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            margin: 10% auto;
+            padding: 2rem;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 600px;
+            position: relative;
+            animation: slideIn 0.3s ease-out;
+            color: #e2e8f0;
+        }
+
+        .modal-content h2 {
+            color: #38bdf8;
+            margin-bottom: 1.5rem;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .close {
+            position: absolute;
+            right: 1rem;
+            top: 1rem;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #94a3b8;
+            transition: color 0.3s ease;
+        }
+
+        .close:hover {
+            color: #38bdf8;
+        }
+
+        .rating {
+            display: flex;
+            gap: 5px;
+            margin: 1rem 0;
+        }
+
+        .star {
+            font-size: 1.5rem;
+            color: #ddd;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+        .star.active,
+        .star:hover {
+            color: #ffd700;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .user-type-selection {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .nav-buttons {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .filters {
+                flex-direction: column;
+            }
+
+            .task-meta {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+        }
+
+        .notification {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            background: #28a745;
+            color: white;
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1001;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="container">
+            <div class="logo">TaskHub</div>
+            <div class="nav-buttons">
+                <button class="btn btn-secondary" onclick="showPage('home')">Home</button>
+                <button class="btn btn-secondary" onclick="showPage('marketplace')">Marketplace</button>
+                <button class="btn btn-secondary" onclick="showPage('dashboard')">Dashboard</button>
+                <button class="btn btn-primary" onclick="showModal('loginModal')">Login</button>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container main-content">
+        <!-- Home Page -->
+        <div id="home" class="page active">
+            <div class="hero">
+                <h1>Earn Money with Micro-Tasks</h1>
+                <p>Complete simple tasks and get paid instantly. Join thousands of workers earning extra income.</p>
+                
+                <div class="user-type-selection">
+                    <div class="user-type-card" onclick="registerUser('worker')">
+                        <h3>🏃‍♂️ I want to work</h3>
+                        <p>Complete tasks and earn money</p>
+                        <ul style="text-align: left; margin-top: 1rem;">
+                            <li>Data entry tasks</li>
+                            <li>Image tagging</li>
+                            <li>Content moderation</li>
+                            <li>Surveys & reviews</li>
+                        </ul>
+                        <div class="btn btn-primary" style="margin-top: 1rem;">Start Working</div>
+                    </div>
+                    
+                    <div class="user-type-card" onclick="registerUser('requester')">
+                        <h3>💼 I need work done</h3>
+                        <p>Post tasks and get results fast</p>
+                        <ul style="text-align: left; margin-top: 1rem;">
+                            <li>Quick turnaround</li>
+                            <li>Quality results</li>
+                            <li>Scalable workforce</li>
+                            <li>Cost-effective</li>
+                        </ul>
+                        <div class="btn btn-primary" style="margin-top: 1rem;">Post Tasks</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="featured-tasks">
+                <h2>Featured Tasks</h2>
+                <div class="task-grid" id="featuredTasks">
+                    <!-- Featured tasks will be populated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Marketplace Page -->
+        <div id="marketplace" class="page">
+            <div class="dashboard">
+                <h2>Task Marketplace</h2>
+                
+                <div class="filters">
+                    <select class="filter-select" id="categoryFilter" onchange="filterTasks()">
+                        <option value="">All Categories</option>
+                        <option value="data-entry">Data Entry</option>
+                        <option value="content">Content Creation</option>
+                        <option value="research">Research</option>
+                        <option value="design">Design</option>
+                        <option value="other">Other</option>
+                    </select>
+                    
+                    <select class="filter-select" id="paymentFilter" onchange="filterTasks()">
+                        <option value="">All Payments</option>
+                        <option value="low">$1 - $5</option>
+                        <option value="medium">$5 - $20</option>
+                        <option value="high">$20+</option>
+                    </select>
+                    
+                    <button class="btn btn-primary" onclick="showModal('postTaskModal')">Post New Task</button>
+                </div>
+                
+                <div class="task-grid" id="marketplaceTasks">
+                    <!-- Tasks will be populated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Page -->
+        <div id="dashboard" class="page">
+            <div class="dashboard">
+                <h2>Worker Dashboard</h2>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span class="stat-number" id="totalEarnings">$0.00</span>
+                        <span>Total Earnings</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number" id="tasksCompleted">0</span>
+                        <span>Tasks Completed</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number" id="avgRating">0.0</span>
+                        <span>Average Rating</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number" id="pendingPayments">$0.00</span>
+                        <span>Pending Payments</span>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap;">
+                    <button class="btn btn-primary" onclick="showModal('withdrawModal')">Withdraw Earnings</button>
+                    <button class="btn btn-secondary" onclick="showTaskHistory()">View Task History</button>
+                </div>
+
+                <h3>My Tasks</h3>
+                <div class="task-grid" id="userTasks">
+                    <!-- User's tasks will be populated here -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('loginModal')">&times;</span>
+            <h2>Login to TaskHub</h2>
+            <form onsubmit="login(event)">
+                <div class="form-group">
+                    <label for="loginEmail">Email:</label>
+                    <input type="email" id="loginEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Password:</label>
+                    <input type="password" id="loginPassword" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Login</button>
+            </form>
+            <p style="text-align: center; margin-top: 1rem;">
+                Don't have an account? <a href="#" onclick="showModal('registerModal'); closeModal('loginModal');">Register here</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="registerModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('registerModal')">&times;</span>
+            <h2>Register for TaskHub</h2>
+            <form onsubmit="register(event)">
+                <div class="form-group">
+                    <label for="registerName">Full Name:</label>
+                    <input type="text" id="registerName" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerEmail">Email:</label>
+                    <input type="email" id="registerEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerPassword">Password:</label>
+                    <input type="password" id="registerPassword" required>
+                </div>
+                <div class="form-group">
+                    <label for="userType">I want to:</label>
+                    <select id="userType" required>
+                        <option value="">Select option</option>
+                        <option value="worker">Complete tasks (Worker)</option>
+                        <option value="requester">Post tasks (Requester)</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Register</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Post Task Modal -->
+    <div id="postTaskModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('postTaskModal')">&times;</span>
+            <h2>Post a New Task</h2>
+            <form onsubmit="postTask(event)">
+                <div class="form-group">
+                    <label for="taskTitle">Task Title:</label>
+                    <input type="text" id="taskTitle" required>
+                </div>
+                <div class="form-group">
+                    <label for="taskDescription">Description:</label>
+                    <textarea id="taskDescription" rows="4" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="taskCategory">Category:</label>
+                    <select id="taskCategory" required>
+                        <option value="">Select category</option>
+                        <option value="data-entry">Data Entry</option>
+                        <option value="content">Content Creation</option>
+                        <option value="research">Research</option>
+                        <option value="design">Design</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="taskPayment">Payment ($):</label>
+                    <input type="number" id="taskPayment" min="1" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label for="taskDeadline">Deadline:</label>
+                    <input type="datetime-local" id="taskDeadline" required>
+                </div>
+                <div class="form-group">
+                    <label for="taskInstructions">Detailed Instructions:</label>
+                    <textarea id="taskInstructions" rows="3"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Post Task</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Task Details Modal -->
+    <div id="taskDetailsModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('taskDetailsModal')">&times;</span>
+            <div id="taskDetailsContent">
+                <!-- Task details will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Submit Work Modal -->
+    <div id="submitWorkModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('submitWorkModal')">&times;</span>
+            <h2>Submit Your Work</h2>
+            <form onsubmit="submitWork(event)">
+                <div class="form-group">
+                    <label for="workDescription">Describe your completed work:</label>
+                    <textarea id="workDescription" rows="4" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="workFiles">Upload files (optional):</label>
+                    <input type="file" id="workFiles" multiple>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Submit Work</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Rate Task Modal -->
+    <div id="rateTaskModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('rateTaskModal')">&times;</span>
+            <h2>Rate This Task</h2>
+            <div id="rateTaskContent">
+                <div class="form-group">
+                    <label>Rate the task requester:</label>
+                    <div class="rating" id="taskRating">
+                        <span class="star" data-rating="1">★</span>
+                        <span class="star" data-rating="2">★</span>
+                        <span class="star" data-rating="3">★</span>
+                        <span class="star" data-rating="4">★</span>
+                        <span class="star" data-rating="5">★</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="taskReview">Leave a review:</label>
+                    <textarea id="taskReview" rows="3"></textarea>
+                </div>
+                <button class="btn btn-primary" onclick="submitRating()" style="width: 100%;">Submit Rating</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Withdraw Modal -->
+    <div id="withdrawModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('withdrawModal')">&times;</span>
+            <h2>Withdraw Earnings</h2>
+            <form onsubmit="withdrawEarnings(event)">
+                <div class="form-group">
+                    <label>Available Balance: <span id="availableBalance">$0.00</span></label>
+                </div>
+                <div class="form-group">
+                    <label for="withdrawAmount">Withdrawal Amount ($):</label>
+                    <input type="number" id="withdrawAmount" min="10" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label for="paymentMethod">Payment Method:</label>
+                    <select id="paymentMethod" required>
+                        <option value="">Select method</option>
+                        <option value="paypal">PayPal</option>
+                        <option value="bank">Bank Transfer</option>
+                        <option value="crypto">Cryptocurrency</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="paymentDetails">Payment Details:</label>
+                    <input type="text" id="paymentDetails" placeholder="Email, account number, wallet address, etc." required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Request Withdrawal</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div id="notification" class="notification"></div>
+
+    <script>
+        // Application state
+        let currentUser = null;
+        let tasks = [];
+        let userTasks = [];
+        let currentTaskId = null;
+        let selectedRating = 0;
+
+        // Sample data
+        const sampleTasks = [
+            {
+                id: 1,
+                title: "Transcribe 10-minute audio file",
+                description: "Accurately transcribe a clear English audio recording of a business meeting.",
+                category: "data-entry",
+                payment: 15.00,
+                deadline: "2025-08-10T18:00",
+                requester: "Business Corp",
+                status: "available",
+                instructions: "Please ensure accuracy and include timestamps every 2 minutes.",
+                difficulty: "Easy",
+                estimatedTime: "30-45 minutes"
+            },
+            {
+                id: 2,
+                title: "Categorize 50 product images",
+                description: "Categorize product images into appropriate categories for an e-commerce site.",
+                category: "data-entry",
+                payment: 8.00,
+                deadline: "2025-08-08T12:00",
+                requester: "E-Shop Plus",
+                status: "available",
+                instructions: "Sort images into: Electronics, Clothing, Home & Garden, Sports, or Other.",
+                difficulty: "Easy",
+                estimatedTime: "20-30 minutes"
+            },
+            {
+                id: 3,
+                title: "Write product descriptions",
+                description: "Create compelling product descriptions for 5 tech gadgets.",
+                category: "content",
+                payment: 25.00,
+                deadline: "2025-08-12T16:00",
+                requester: "TechStore",
+                status: "available",
+                instructions: "Each description should be 100-150 words, highlighting key features and benefits.",
+                difficulty: "Medium",
+                estimatedTime: "1-2 hours"
+            },
+            {
+                id: 4,
+                title: "Research competitor pricing",
+                description: "Find pricing information for 20 similar products from 3 different websites.",
+                category: "research",
+                payment: 20.00,
+                deadline: "2025-08-09T14:00",
+                requester: "Market Research Inc",
+                status: "available",
+                instructions: "Create a spreadsheet with product names, prices, and source URLs.",
+                difficulty: "Medium",
+                estimatedTime: "2-3 hours"
+            }
+        ];
+
+        // Initialize the app
+        function init() {
+            console.log('Initializing TaskHub application...');
+            
+            tasks = [...sampleTasks];
+            console.log('Loaded sample tasks:', tasks.length);
+            
+            loadFeaturedTasks();
+            loadMarketplaceTasks();
+            
+            // Set up rating system
+            setupRatingSystem();
+            
+            // Load user data if exists
+            const savedUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+            if (savedUser) {
+                currentUser = savedUser;
+                updateUIForLoggedInUser();
+                console.log('Loaded saved user:', currentUser.name);
+            } else {
+                console.log('No saved user found');
+            }
+            
+            // Set minimum deadline to current time
+            const now = new Date();
+            now.setMinutes(now.getMinutes() + 60); // Minimum 1 hour from now
+            const deadlineInput = document.getElementById('taskDeadline');
+            if (deadlineInput) {
+                deadlineInput.min = now.toISOString().slice(0, 16);
+            }
+            
+            console.log('TaskHub initialization complete');
+        }
+
+        // Page navigation
+        function showPage(pageId) {
+            console.log('showPage called with:', pageId);
+            
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            const targetPage = document.getElementById(pageId);
+            if (targetPage) {
+                targetPage.classList.add('active');
+                console.log('Page activated:', pageId);
+            } else {
+                console.error('Page not found:', pageId);
+            }
+            
+            if (pageId === 'dashboard') {
+                if (!currentUser) {
+                    showNotification('Please login to view your dashboard', 'error');
+                    showModal('loginModal');
+                    return;
+                }
+                loadDashboard();
+            }
+            
+            if (pageId === 'marketplace') {
+                console.log('Loading marketplace tasks...');
+                loadMarketplaceTasks();
+            }
+        }
+
+        // Modal functions
+        function showModal(modalId) {
+            console.log('Showing modal:', modalId);
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.style.display = 'block';
+            } else {
+                console.error('Modal not found:', modalId);
+            }
+        }
+
+        function closeModal(modalId) {
+            console.log('Closing modal:', modalId);
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.style.display = 'none';
+            } else {
+                console.error('Modal not found:', modalId);
+            }
+        }
+
+        // User registration and login
+        function registerUser(userType) {
+            document.getElementById('userType').value = userType;
+            showModal('registerModal');
+        }
+
+        function register(event) {
+            event.preventDefault();
+            console.log('Registration form submitted');
+            
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const userType = document.getElementById('userType').value;
+            
+            console.log('Form data:', { name, email, userType });
+
+            // Validate form data
+            if (!name || !email || !password || !userType) {
+                console.log('Validation failed - missing fields');
+                showNotification('Please fill in all required fields', 'error');
+                return;
+            }
+
+            console.log('Validation passed, creating user...');
+
+            // Simulate user creation
+            currentUser = {
+                id: Date.now(),
+                name: name,
+                email: email,
+                type: userType,
+                earnings: 0,
+                completedTasks: 0,
+                rating: 0,
+                joinedDate: new Date().toISOString()
+            };
+
+            console.log('User created:', currentUser);
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            console.log('User saved to localStorage');
+            
+            console.log('Closing registration modal...');
+            closeModal('registerModal');
+            
+            console.log('Updating UI for logged in user...');
+            updateUIForLoggedInUser();
+            
+            console.log('Showing welcome notification...');
+            showNotification(`Welcome ${name}! Your account has been created.`, 'success');
+            
+            console.log('User type:', userType);
+            if (userType === 'worker') {
+                console.log('Redirecting worker to marketplace...');
+                showPage('marketplace');
+            } else {
+                console.log('Redirecting requester to marketplace and showing post task modal...');
+                showPage('marketplace');
+                setTimeout(() => {
+                    console.log('Showing post task modal...');
+                    showModal('postTaskModal');
+                }, 1000);
+            }
+            
+            console.log('Registration process completed');
+        }
+
+        function login(event) {
+            event.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            // Simulate login (in real app, verify credentials)
+            currentUser = {
+                id: Date.now(),
+                name: email.split('@')[0],
+                email: email,
+                type: 'worker', // Default to worker
+                earnings: Math.floor(Math.random() * 200),
+                completedTasks: Math.floor(Math.random() * 50),
+                rating: 4.2 + Math.random() * 0.8,
+                joinedDate: new Date().toISOString()
+            };
+
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            
+            closeModal('loginModal');
+            updateUIForLoggedInUser();
+            showNotification(`Welcome back, ${currentUser.name}!`, 'success');
+            showPage('dashboard');
+        }
+
+        function updateUIForLoggedInUser() {
+            console.log('updateUIForLoggedInUser called');
+            console.log('Current user:', currentUser);
+            
+            const navButtons = document.querySelector('.nav-buttons');
+            if (navButtons) {
+                navButtons.innerHTML = `
+                    <button class="btn btn-secondary" onclick="showPage('home')">Home</button>
+                    <button class="btn btn-secondary" onclick="showPage('marketplace')">Marketplace</button>
+                    <button class="btn btn-secondary" onclick="showPage('dashboard')">Dashboard</button>
+                    <span style="color: #667eea; font-weight: bold;">Welcome, ${currentUser.name}</span>
+                    <button class="btn btn-primary" onclick="logout()">Logout</button>
+                `;
+                console.log('Navigation buttons updated');
+            } else {
+                console.error('Navigation buttons container not found');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            userTasks = [];
+            
+            const navButtons = document.querySelector('.nav-buttons');
+            navButtons.innerHTML = `
+                <button class="btn btn-secondary" onclick="showPage('home')">Home</button>
+                <button class="btn btn-secondary" onclick="showPage('marketplace')">Marketplace</button>
+                <button class="btn btn-secondary" onclick="showPage('dashboard')">Dashboard</button>
+                <button class="btn btn-primary" onclick="showModal('loginModal')">Login</button>
+            `;
+            
+            showPage('home');
+            showNotification('You have been logged out.', 'info');
+        }
+
+        // Task management
+        function loadFeaturedTasks() {
+            console.log('loadFeaturedTasks called');
+            console.log('Total tasks for featured:', tasks.length);
+            
+            const container = document.getElementById('featuredTasks');
+            if (!container) {
+                console.error('featuredTasks container not found');
+                return;
+            }
+            
+            const featuredTasks = tasks.slice(0, 3);
+            console.log('Featured tasks to display:', featuredTasks.length);
+            console.log('Featured tasks details:', featuredTasks);
+            
+            if (featuredTasks.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #666; padding: 2rem;">No featured tasks available.</p>';
+                console.log('No featured tasks found, showing empty message');
+                return;
+            }
+            
+            const taskHTML = featuredTasks.map(task => `
+                <div class="task-card" onclick="viewTaskDetails(${task.id})">
+                    <div class="task-title">${task.title}</div>
+                    <div class="task-payment">${task.payment.toFixed(2)}</div>
+                    <p>${task.description}</p>
+                    <div class="task-meta">
+                        <span>⏰ ${formatDeadline(task.deadline)}</span>
+                        <span>👤 ${task.requester}</span>
+                    </div>
+                    <div class="task-status status-${task.status}">${task.status.replace('-', ' ').toUpperCase()}</div>
+                </div>
+            `).join('');
+            
+            console.log('Generated HTML for featured tasks');
+            container.innerHTML = taskHTML;
+            console.log('Featured tasks loaded successfully');
+        }
+
+        function loadMarketplaceTasks() {
+            console.log('loadMarketplaceTasks called');
+            console.log('Total tasks in array:', tasks.length);
+            console.log('All tasks:', tasks);
+            
+            const container = document.getElementById('marketplaceTasks');
+            if (!container) {
+                console.error('marketplaceTasks container not found');
+                return;
+            }
+            
+            const availableTasks = tasks.filter(task => task.status === 'available');
+            console.log('Available tasks:', availableTasks.length);
+            console.log('Available tasks details:', availableTasks);
+            
+            if (availableTasks.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #666; padding: 2rem;">No tasks available at the moment.</p>';
+                console.log('No available tasks found, showing empty message');
+                return;
+            }
+            
+            const taskHTML = availableTasks.map(task => `
+                <div class="task-card" onclick="viewTaskDetails(${task.id})">
+                    <div class="task-title">${task.title}</div>
+                    <div class="task-payment">${task.payment.toFixed(2)}</div>
+                    <p>${task.description}</p>
+                    <div class="task-meta">
+                        <span>📋 ${task.category.replace('-', ' ')}</span>
+                        <span>⏰ ${formatDeadline(task.deadline)}</span>
+                        <span>🏢 ${task.requester}</span>
+                    </div>
+                    <div class="task-status status-${task.status}">${task.status.replace('-', ' ').toUpperCase()}</div>
+                </div>
+            `).join('');
+            
+            console.log('Generated HTML for tasks');
+            container.innerHTML = taskHTML;
+            console.log('Marketplace tasks loaded successfully');
+        }
+
+        function filterTasks() {
+            const categoryFilter = document.getElementById('categoryFilter').value;
+            const paymentFilter = document.getElementById('paymentFilter').value;
+            
+            let filteredTasks = tasks.filter(task => task.status === 'available');
+            
+            if (categoryFilter) {
+                filteredTasks = filteredTasks.filter(task => task.category === categoryFilter);
+            }
+            
+            if (paymentFilter) {
+                filteredTasks = filteredTasks.filter(task => {
+                    const payment = task.payment;
+                    switch(paymentFilter) {
+                        case 'low': return payment >= 1 && payment < 5;
+                        case 'medium': return payment >= 5 && payment < 20;
+                        case 'high': return payment >= 20;
+                        default: return true;
+                    }
+                });
+            }
+            
+            const container = document.getElementById('marketplaceTasks');
+            container.innerHTML = filteredTasks.map(task => `
+                <div class="task-card" onclick="viewTaskDetails(${task.id})">
+                    <div class="task-title">${task.title}</div>
+                    <div class="task-payment">${task.payment.toFixed(2)}</div>
+                    <p>${task.description}</p>
+                    <div class="task-meta">
+                        <span>📋 ${task.category.replace('-', ' ')}</span>
+                        <span>⏰ ${formatDeadline(task.deadline)}</span>
+                        <span>🏢 ${task.requester}</span>
+                    </div>
+                    <div class="task-status status-${task.status}">${task.status.replace('-', ' ').toUpperCase()}</div>
+                </div>
+            `).join('');
+        }
+
+        function postTask(event) {
+            event.preventDefault();
+            console.log('postTask function called');
+            
+            if (!currentUser) {
+                console.log('No current user found');
+                showNotification('Please login to post tasks', 'error');
+                return;
+            }
+
+            console.log('Current user:', currentUser);
+
+            const taskTitle = document.getElementById('taskTitle').value;
+            const taskDescription = document.getElementById('taskDescription').value;
+            const taskCategory = document.getElementById('taskCategory').value;
+            const taskPayment = document.getElementById('taskPayment').value;
+            const taskDeadline = document.getElementById('taskDeadline').value;
+            const taskInstructions = document.getElementById('taskInstructions').value;
+
+            console.log('Form data:', { taskTitle, taskDescription, taskCategory, taskPayment, taskDeadline, taskInstructions });
+
+            // Validate form data
+            if (!taskTitle || !taskDescription || !taskCategory || !taskPayment || !taskDeadline) {
+                console.log('Validation failed - missing required fields');
+                showNotification('Please fill in all required fields', 'error');
+                return;
+            }
+
+            console.log('Validation passed, creating task...');
+
+            const newTask = {
+                id: Date.now(),
+                title: taskTitle,
+                description: taskDescription,
+                category: taskCategory,
+                payment: parseFloat(taskPayment),
+                deadline: taskDeadline,
+                requester: currentUser.name,
+                status: 'available',
+                instructions: taskInstructions,
+                difficulty: 'Medium',
+                estimatedTime: '1-2 hours',
+                postedDate: new Date().toISOString()
+            };
+
+            console.log('New task created:', newTask);
+            console.log('Current tasks array before adding:', tasks);
+
+            tasks.unshift(newTask);
+            
+            console.log('Task added to array. Total tasks now:', tasks.length);
+            console.log('Updated tasks array:', tasks);
+            
+            console.log('Closing post task modal...');
+            closeModal('postTaskModal');
+            
+            console.log('Loading marketplace tasks...');
+            loadMarketplaceTasks();
+            
+            console.log('Loading featured tasks...');
+            loadFeaturedTasks();
+            
+            // Reset form
+            document.getElementById('taskTitle').value = '';
+            document.getElementById('taskDescription').value = '';
+            document.getElementById('taskCategory').value = '';
+            document.getElementById('taskPayment').value = '';
+            document.getElementById('taskDeadline').value = '';
+            document.getElementById('taskInstructions').value = '';
+            
+            console.log('Form reset completed');
+            console.log('Showing success notification...');
+            showNotification('Task posted successfully!', 'success');
+            console.log('postTask function completed');
+        }
+
+        function viewTaskDetails(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (!task) return;
+
+            currentTaskId = taskId;
+            const userTask = userTasks.find(ut => ut.taskId === taskId);
+            
+            let actionButton = '';
+            if (!currentUser) {
+                actionButton = '<button class="btn btn-primary" onclick="showModal(\'loginModal\'); closeModal(\'taskDetailsModal\');">Login to Accept Task</button>';
+            } else if (currentUser.type === 'worker') {
+                if (!userTask) {
+                    actionButton = '<button class="btn btn-primary" onclick="acceptTask()">Accept Task</button>';
+                } else if (userTask.status === 'in-progress') {
+                    actionButton = '<button class="btn btn-primary" onclick="showModal(\'submitWorkModal\'); closeModal(\'taskDetailsModal\');">Submit Work</button>';
+                } else if (userTask.status === 'completed') {
+                    actionButton = '<button class="btn btn-secondary" disabled>Task Completed</button>';
+                }
+            }
+
+            const content = document.getElementById('taskDetailsContent');
+            content.innerHTML = `
+                <h2>${task.title}</h2>
+                <div class="task-payment" style="font-size: 1.5rem; margin: 1rem 0;">${task.payment.toFixed(2)}</div>
+                
+                <div style="margin: 1rem 0;">
+                    <strong>Description:</strong>
+                    <p>${task.description}</p>
+                </div>
+                
+                <div style="margin: 1rem 0;">
+                    <strong>Detailed Instructions:</strong>
+                    <p>${task.instructions || 'No additional instructions provided.'}</p>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0;">
+                    <div><strong>Category:</strong> ${task.category.replace('-', ' ')}</div>
+                    <div><strong>Difficulty:</strong> ${task.difficulty}</div>
+                    <div><strong>Estimated Time:</strong> ${task.estimatedTime}</div>
+                    <div><strong>Deadline:</strong> ${formatDeadline(task.deadline)}</div>
+                    <div><strong>Requester:</strong> ${task.requester}</div>
+                    <div><strong>Status:</strong> <span class="task-status status-${task.status}">${task.status.replace('-', ' ').toUpperCase()}</span></div>
+                </div>
+                
+                ${actionButton}
+            `;
+            
+            showModal('taskDetailsModal');
+        }
+
+        function acceptTask() {
+            if (!currentUser || currentUser.type !== 'worker') {
+                showNotification('Only workers can accept tasks', 'error');
+                return;
+            }
+
+            const task = tasks.find(t => t.id === currentTaskId);
+            const newUserTask = {
+                id: Date.now(),
+                taskId: currentTaskId,
+                task: {...task},
+                status: 'in-progress',
+                acceptedDate: new Date().toISOString(),
+                workSubmission: null,
+                rating: null,
+                review: null
+            };
+
+            userTasks.push(newUserTask);
+            
+            // Update task status
+            task.status = 'in-progress';
+            
+            closeModal('taskDetailsModal');
+            loadMarketplaceTasks();
+            loadFeaturedTasks();
+            
+            showNotification('Task accepted! You can now start working on it.', 'success');
+        }
+
+        function submitWork(event) {
+            event.preventDefault();
+            
+            const workDescription = document.getElementById('workDescription').value;
+            const userTask = userTasks.find(ut => ut.taskId === currentTaskId);
+            
+            if (userTask) {
+                userTask.status = 'submitted';
+                userTask.workSubmission = {
+                    description: workDescription,
+                    submittedDate: new Date().toISOString(),
+                    files: document.getElementById('workFiles').files.length
+                };
+                
+                // Simulate automatic approval for demo
+                setTimeout(() => {
+                    userTask.status = 'completed';
+                    currentUser.earnings += userTask.task.payment;
+                    currentUser.completedTasks += 1;
+                    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                    
+                    showNotification(`Work approved! ${userTask.task.payment.toFixed(2)} added to your earnings.`, 'success');
+                    loadDashboard();
+                    
+                    // Show rating modal
+                    setTimeout(() => showModal('rateTaskModal'), 1000);
+                }, 2000);
+            }
+            
+            closeModal('submitWorkModal');
+            loadDashboard();
+            showNotification('Work submitted for review!', 'success');
+            
+            // Reset form
+            document.getElementById('workDescription').value = '';
+            document.getElementById('workFiles').value = '';
+        }
+
+        // Dashboard functions
+        function loadDashboard() {
+            if (!currentUser) return;
+            
+            // Update stats
+            document.getElementById('totalEarnings').textContent = `${currentUser.earnings.toFixed(2)}`;
+            document.getElementById('tasksCompleted').textContent = currentUser.completedTasks;
+            document.getElementById('avgRating').textContent = currentUser.rating.toFixed(1);
+            
+            const pendingAmount = userTasks
+                .filter(ut => ut.status === 'submitted')
+                .reduce((sum, ut) => sum + ut.task.payment, 0);
+            document.getElementById('pendingPayments').textContent = `${pendingAmount.toFixed(2)}`;
+            
+            // Load user tasks
+            const container = document.getElementById('userTasks');
+            if (userTasks.length === 0) {
+                container.innerHTML = '<p>No tasks yet. <a href="#" onclick="showPage(\'marketplace\')">Browse available tasks</a></p>';
+                return;
+            }
+            
+            container.innerHTML = userTasks.map(userTask => `
+                <div class="task-card" onclick="viewTaskDetails(${userTask.taskId})">
+                    <div class="task-title">${userTask.task.title}</div>
+                    <div class="task-payment">${userTask.task.payment.toFixed(2)}</div>
+                    <p>${userTask.task.description}</p>
+                    <div class="task-meta">
+                        <span>📅 Accepted: ${new Date(userTask.acceptedDate).toLocaleDateString()}</span>
+                        ${userTask.workSubmission ? `<span>📤 Submitted: ${new Date(userTask.workSubmission.submittedDate).toLocaleDateString()}</span>` : ''}
+                    </div>
+                    <div class="task-status status-${userTask.status}">${userTask.status.replace('-', ' ').toUpperCase()}</div>
+                </div>
+            `).join('');
+            
+            // Update available balance in withdraw modal
+            document.getElementById('availableBalance').textContent = `${currentUser.earnings.toFixed(2)}`;
+        }
+
+        function withdrawEarnings(event) {
+            event.preventDefault();
+            
+            const amount = parseFloat(document.getElementById('withdrawAmount').value);
+            const method = document.getElementById('paymentMethod').value;
+            const details = document.getElementById('paymentDetails').value;
+            
+            if (amount > currentUser.earnings) {
+                showNotification('Insufficient funds for withdrawal', 'error');
+                return;
+            }
+            
+            if (amount < 10) {
+                showNotification('Minimum withdrawal amount is $10', 'error');
+                return;
+            }
+            
+            // Simulate withdrawal
+            currentUser.earnings -= amount;
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            
+            closeModal('withdrawModal');
+            loadDashboard();
+            
+            // Reset form
+            document.getElementById('withdrawAmount').value = '';
+            document.getElementById('paymentMethod').value = '';
+            document.getElementById('paymentDetails').value = '';
+            
+            showNotification(`Withdrawal request for ${amount.toFixed(2)} submitted successfully!`, 'success');
+        }
+
+        // Rating system
+        function setupRatingSystem() {
+            document.addEventListener('click', function(e) {
+                if (e.target.classList.contains('star')) {
+                    const rating = parseInt(e.target.dataset.rating);
+                    selectedRating = rating;
+                    
+                    // Update visual feedback
+                    const stars = document.querySelectorAll('#taskRating .star');
+                    stars.forEach((star, index) => {
+                        if (index < rating) {
+                            star.classList.add('active');
+                        } else {
+                            star.classList.remove('active');
+                        }
+                    });
+                }
+            });
+        }
+
+        function submitRating() {
+            if (selectedRating === 0) {
+                showNotification('Please select a rating', 'error');
+                return;
+            }
+            
+            const review = document.getElementById('taskReview').value;
+            const userTask = userTasks.find(ut => ut.taskId === currentTaskId);
+            
+            if (userTask) {
+                userTask.rating = selectedRating;
+                userTask.review = review;
+            }
+            
+            closeModal('rateTaskModal');
+            selectedRating = 0;
+            
+            // Reset rating form
+            document.querySelectorAll('#taskRating .star').forEach(star => {
+                star.classList.remove('active');
+            });
+            document.getElementById('taskReview').value = '';
+            
+            showNotification('Thank you for your feedback!', 'success');
+        }
+
+        // Utility functions
+        function formatDeadline(deadline) {
+            const date = new Date(deadline);
+            const now = new Date();
+            const diffTime = date - now;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            
+            if (diffDays < 0) return 'Overdue';
+            if (diffDays === 0) return 'Due today';
+            if (diffDays === 1) return 'Due tomorrow';
+            return `Due in ${diffDays} days`;
+        }
+
+        function showNotification(message, type = 'success') {
+            console.log('Showing notification:', message, type);
+            const notification = document.getElementById('notification');
+            if (notification) {
+                notification.textContent = message;
+                notification.className = `notification ${type}`;
+                notification.classList.add('show');
+                
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, 4000);
+            } else {
+                console.error('Notification element not found');
+                alert(message); // Fallback to alert if notification element is missing
+            }
+        }
+
+        function showTaskHistory() {
+            // For demo purposes, just show current tasks
+            loadDashboard();
+            showNotification('Showing your task history', 'info');
+        }
+
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+
+        // Initialize the app when page loads
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
